@@ -95,6 +95,7 @@ export interface CurrentOptions {
   strictTypes?: boolean | "log"
   strictTuples?: boolean | "log"
   strictRequired?: boolean | "log"
+  strictRefs?: boolean | "log"
   allowMatchingProperties?: boolean // disables a strict mode restriction
   allowUnionTypes?: boolean
   validateFormats?: boolean
@@ -220,6 +221,7 @@ type RequiredInstanceOptions = {
     | "strictTypes"
     | "strictTuples"
     | "strictRequired"
+    | "strictRefs"
     | "inlineRefs"
     | "loopRequired"
     | "loopEnum"
@@ -251,6 +253,7 @@ function requiredOptions(o: Options): RequiredInstanceOptions {
     strictTypes: o.strictTypes ?? s ?? "log",
     strictTuples: o.strictTuples ?? s ?? "log",
     strictRequired: o.strictRequired ?? s ?? false,
+    strictRefs: o.strictRefs ?? s ?? false,
     code: o.code ? {...o.code, optimize, regExp} : {optimize, regExp},
     loopRequired: o.loopRequired ?? MAX_EXPRESSION,
     loopEnum: o.loopEnum ?? MAX_EXPRESSION,

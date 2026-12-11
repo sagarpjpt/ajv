@@ -1,4 +1,6 @@
 import _Ajv from "../ajv"
+import Ajv2019 from "../ajv2019"
+import Ajv2020 from "../ajv2020"
 import type {Options} from "../.."
 import chai from "../chai"
 const should = chai.should()
@@ -91,6 +93,70 @@ describe("referenced schema options", () => {
         console.warn = oldConsole
       }
     }
+  })
+
+  describe("strictRefs", () => {
+    const schema = {
+      definitions: {int: {type: "integer"}},
+      $ref: "#/definitions/int",
+      type: "integer",
+      minimum: 10,
+    }
+
+    it("should reject validation siblings when enabled explicitly or by strict", () => {
+      for (const opts of [{strictRefs: true}, {strict: true}]) {
+        should.throw(() => new _Ajv(opts).compile(schema), /strict mode: \$ref siblings/)
+      }
+    })
+
+    it("should preserve default behavior and allow an explicit override", () => {
+      for (const opts of [{}, {strict: true, strictRefs: false}]) {
+        const validate = new _Ajv(opts).compile(schema)
+        validate(10).should.equal(true)
+        validate(1).should.equal(false)
+      }
+    })
+
+    it("should log a warning without changing validation", () => {
+      const warnings: string[] = []
+      const ajv = new _Ajv({
+        strictRefs: "log",
+        logger: {log() {}, error() {}, warn: (message) => warnings.push(String(message))},
+      })
+      ajv.compile(schema)(1).should.equal(false)
+      warnings.length.should.equal(1)
+      warnings[0].should.match(/strict mode: \$ref siblings/)
+    })
+
+    it("should permit validation siblings in newer draft classes", () => {
+      for (const Ajv of [Ajv2019, Ajv2020]) {
+        const ajv = new Ajv({strictRefs: true})
+        const validate = ajv.compile({
+          $defs: {int: {type: "integer"}},
+          $ref: "#/$defs/int",
+          type: "integer",
+          minimum: 10,
+        })
+        validate(1).should.equal(false)
+      }
+    })
+
+    it("should allow definitions, annotations and allOf", () => {
+      const ajv = new _Ajv({strictRefs: true})
+      ajv
+        .compile({
+          definitions: {int: {type: "integer"}},
+          description: "integer",
+          $ref: "#/definitions/int",
+        })(1)
+        .should.equal(true)
+      ajv
+        .compile({
+          definitions: {int: {type: "integer"}},
+          allOf: [{$ref: "#/definitions/int"}, {type: "integer", minimum: 10}],
+        })(1)
+        .should.equal(false)
+    })
   })
 
   describe("missingRefs", () => {

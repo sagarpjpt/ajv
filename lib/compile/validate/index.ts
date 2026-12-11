@@ -163,8 +163,17 @@ function typeAndKeywords(it: SchemaObjCxt, errsCount?: Name): void {
 
 function checkRefsAndKeywords(it: SchemaObjCxt): void {
   const {schema, errSchemaPath, opts, self} = it
-  if (schema.$ref && opts.ignoreKeywordsWithRef && schemaHasRulesButRef(schema, self.RULES)) {
-    self.logger.warn(`$ref: keywords ignored in schema at path "${errSchemaPath}"`)
+  if (schema.$ref && schemaHasRulesButRef(schema, self.RULES)) {
+    if (!opts.next && !it.schemaEnv.meta) {
+      checkStrictMode(
+        it,
+        `$ref siblings are ignored by other draft-07 validators at path "${errSchemaPath}"`,
+        opts.strictRefs
+      )
+    }
+    if (opts.ignoreKeywordsWithRef) {
+      self.logger.warn(`$ref: keywords ignored in schema at path "${errSchemaPath}"`)
+    }
   }
 }
 

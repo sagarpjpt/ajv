@@ -28,6 +28,7 @@ const defaultOptions = {
   strictTypes: "log", // *
   strictTuples: "log", // *
   strictRequired: false, // *
+  strictRefs: false, // *
   allowUnionTypes: false, // *
   allowMatchingProperties: false, // *
   validateFormats: true, // *
@@ -91,7 +92,7 @@ Option values:
 - `true` - throw an exception when any strict mode restriction is violated.
 - `"log"` - log warning when any strict mode restriction is violated.
 - `false` - ignore all strict mode violations.
-- `undefined` (default) - use defaults for options strictSchema, strictNumbers, strictTypes, strictTuples and strictRequired.
+- `undefined` (default) - use defaults for options strictSchema, strictNumbers, strictTypes, strictTuples, strictRequired and strictRefs.
 
 ### strictSchema
 
@@ -102,6 +103,16 @@ Option values:
 - `true` (default) - throw an exception when any strict schema restriction is violated.
 - `"log"` - log warning when any strict schema restriction is violated.
 - `false` - ignore all strict schema violations.
+
+### strictRefs
+
+Detect validation keywords alongside `$ref` when using the default draft-07 Ajv class. Other draft-07 validators ignore these siblings, but Ajv evaluates them by default. Use `allOf` to make the schema portable.
+
+- `true` - throw an exception.
+- `"log"` - log a warning.
+- `false` (default) - allow siblings as before.
+
+An explicit `strict` option supplies the default for `strictRefs`. This restriction does not apply to the Ajv2019, Ajv2020 or JTD classes.
 
 ### strictNumbers
 
